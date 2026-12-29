@@ -23,30 +23,30 @@ Reusable Terraform module to create one or more Azure Resource Groups.
 ## Example input
 
 ```hcl
-resource_groups = {{
-  dev = {{
+resource_groups = {
+  dev = {
     name     = "rg-dev"
     location = "East US"
-    tags = {{
+    tags = {
       Environment = "Dev"
       Project     = "Azure-Terraform"
-    }}
-  }}
+    }
+  }
 
-  prod = {{
+  prod = {
     name     = "rg-prod"
     location = "East US"
-  }}
-}}
+  }
+}
 ```
 
 ## Root module call
 
 ```hcl
-module "resource_group" {{
+module "resource_group" {
   source          = "../../modules/resource-group" (or)  source = "git::https://github.com/SukhjiwanSinghAulakh/resource-group.git"
   resource_groups = var.resource_groups
-}}
+}
 ```
 
 ## What the inputs mean

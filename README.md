@@ -1,68 +1,61 @@
-A reusable Terraform module to create one or multiple Azure Resource Groups using an environment-based naming convention.
+# Resource Group Module
+
+<p align="center">
+  <a href="https://github.com/SukhjiwanSinghAulakh/resource-group">
+    <img src="https://img.shields.io/badge/GitHub-View%20Repository-181717?logo=github&logoColor=white" alt="GitHub repository">
+  </a>
+  <img src="https://img.shields.io/badge/Terraform-%3E%3D1.5-7B42BC?logo=terraform&logoColor=white" alt="Terraform">
+  <img src="https://img.shields.io/badge/Azure-AzureRM-0078D4?logo=microsoftazure&logoColor=white" alt="Azure">
+</p>
+
+Reusable Terraform module to create multiple Azure Resource Groups using `for_each` and environment-based naming conventions.
 
 ## Features
 
-- Create multiple Azure Resource Groups using `for_each`.
+- Reusable Terraform module.
+- Supports multiple Resource Groups.
 - Environment-based resource naming.
-- Supports Dev, UAT, and Prod environments.
-- Configurable Azure region.
-- Optional resource tags.
-- Configurable Terraform resource timeouts.
-- Reusable module for local and GitHub-based deployments.
+- Supports Dev, UAT and Prod environments.
+- Configurable Azure regions.
+- Supports resource tags.
+- Configurable Terraform operation timeouts.
+- GitHub module source support.
 
 ## Naming Convention
 
-All Resource Groups follow this naming pattern:
+The module automatically generates Resource Group names using this pattern:
 
 ```text
 <environment>-rg-<resource-name>
 ```
 
-| Environment | Resource Name | Generated Azure Name |
-| ----------- | ------------- | -------------------- |
-| Dev         | frontend      | dev-rg-frontend      |
-| Dev         | backend       | dev-rg-backend       |
-| UAT         | frontend      | uat-rg-frontend      |
-| UAT         | backend       | uat-rg-backend       |
-| Prod        | frontend      | prod-rg-frontend     |
-| Prod        | backend       | prod-rg-backend      |
+### Generated Resource Names
 
-Change only the `environment` variable to deploy resources for a different environment.
+| Environment | Input Name | Generated Azure Name |
+|---|---|---|
+| Dev | frontend | dev-rg-frontend |
+| Dev | backend | dev-rg-backend |
+| UAT | frontend | uat-rg-frontend |
+| UAT | backend | uat-rg-backend |
+| Prod | frontend | prod-rg-frontend |
+| Prod | backend | prod-rg-backend |
 
-## Requirements
-
-- Terraform >= 1.5.0
-- AzureRM Provider >= 4.0
-- An authenticated Azure account or service principal.
+Change the `environment` variable to generate names for different environments.
 
 ## Inputs
 
-| Name              | Type          | Required | Description                                     |
-| ----------------- | ------------- | -------: | ----------------------------------------------- |
-| `environment`     | `string`      |      Yes | Deployment environment: `dev`, `uat`, or `prod` |
-| `resource_groups` | `map(object)` |      Yes | Resource Group configurations                   |
-| `name`            | `string`      |      Yes | Resource name suffix, e.g. `frontend`           |
-| `location`        | `string`      |      Yes | Azure region                                    |
-| `tags`            | `map(string)` |       No | Resource tags; defaults to `{}`                 |
-| `timeouts`        | `object`      |       No | Resource operation timeouts                     |
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `environment` | `string` | Yes | Deployment environment: dev, uat or prod |
+| `resource_groups` | `map(object)` | Yes | Resource Group configurations |
+| `name` | `string` | Yes | Resource name suffix, e.g. frontend or backend |
+| `location` | `string` | Yes | Azure region |
+| `tags` | `map(string)` | No | Resource tags; defaults to `{}` |
+| `timeouts` | `object` | No | Create, read, update and delete timeouts |
 
 ## Example Input
 
-### variables.tf
-
-```hcl
-variable "environment" {
-  description = "Deployment environment"
-  type        = string
-
-  validation {
-    condition     = contains(["dev", "uat", "prod"], lower(var.environment))
-    error_message = "Environment must be dev, uat, or prod."
-  }
-}
-```
-
-### terraform.tfvars
+### Dev Environment
 
 ```hcl
 environment = "dev"
@@ -81,25 +74,70 @@ resource_groups = {
   backend = {
     name     = "backend"
     location = "East US"
-
-    tags = {
-      Project     = "Azure-Terraform"
-      Environment = "Dev"
-    }
   }
 }
 ```
 
-**Generated Resource Groups:**
+Generated names:
 
 ```text
 dev-rg-frontend
 dev-rg-backend
 ```
 
-## Root Module Call
+### UAT Environment
 
-### Local Module
+```hcl
+environment = "uat"
+
+resource_groups = {
+  frontend = {
+    name     = "frontend"
+    location = "East US"
+  }
+
+  backend = {
+    name     = "backend"
+    location = "East US"
+  }
+}
+```
+
+Generated names:
+
+```text
+uat-rg-frontend
+uat-rg-backend
+```
+
+### Production Environment
+
+```hcl
+environment = "prod"
+
+resource_groups = {
+  frontend = {
+    name     = "frontend"
+    location = "East US"
+  }
+
+  backend = {
+    name     = "backend"
+    location = "East US"
+  }
+}
+```
+
+Generated names:
+
+```text
+prod-rg-frontend
+prod-rg-backend
+```
+
+## Root Module Usage
+
+### Option 1: Local Module
 
 ```hcl
 module "resource_group" {
@@ -110,20 +148,47 @@ module "resource_group" {
 }
 ```
 
-### GitHub Module
+### Option 2: GitHub Module
 
 ```hcl
 module "resource_group" {
-  source = "git::https://github.com/SukhjiwanSinghAulakh/resource-group.git?ref=main"
+  source          = "git::https://github.com/SukhjiwanSinghAulakh/resource-group.git"
 
   environment     = var.environment
   resource_groups = var.resource_groups
 }
+
 ```
 
-## Deploy Different Environments
+## Environment Variables
 
-Only update the environment value in your environment-specific `.tfvars` file.
+```hcl
+variable "environment" {
+  description = "Deployment environment"
+  type        = string
+}
+
+variable "resource_groups" {
+  description = "Resource Group configurations"
+
+  type = map(object({
+    name     = string
+    location = string
+    tags     = optional(map(string), {})
+
+    timeouts = optional(object({
+      create = optional(string, "90m")
+      read   = optional(string, "5m")
+      update = optional(string, "90m")
+      delete = optional(string, "90m")
+    }), {})
+  }))
+}
+```
+
+## Environment-specific tfvars
+
+Use separate variable files for each environment.
 
 **dev.tfvars**
 
@@ -143,39 +208,64 @@ environment = "uat"
 environment = "prod"
 ```
 
-Run Terraform using the relevant file:
-
-```bash
-terraform plan -var-file="dev.tfvars"
-terraform apply -var-file="dev.tfvars"
-```
-
-Use separate Terraform state files or backend keys for Dev, UAT, and Prod.
-
 ## Terraform Commands
+
+Initialize Terraform:
 
 ```bash
 terraform init
-terraform init -upgrade
-
-terraform fmt -recursive
-terraform validate
-
-terraform plan
-terraform apply
 ```
+
+Upgrade module and provider dependencies:
+
+```bash
+terraform init -upgrade
+```
+
+Format Terraform files:
+
+```bash
+terraform fmt -recursive
+```
+
+Validate configuration:
+
+```bash
+terraform validate
+```
+
+Review infrastructure changes:
+
+```bash
+terraform plan -var-file="dev.tfvars"
+```
+
+Deploy infrastructure:
+
+```bash
+terraform apply -var-file="dev.tfvars"
+```
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| `resource_group_ids` | Map of Resource Group IDs |
+| `resource_group_names` | Map of generated Resource Group names |
+| `resource_group_locations` | Map of Resource Group locations |
 
 ## Important Notes
 
-- The module automatically generates Resource Group names using the selected environment.
-- Do not include the environment prefix or `rg` prefix in the input `name`; provide only the resource name suffix.
-- Changing the environment or generated Resource Group name can cause Terraform to replace an existing Resource Group.
+- The Resource Group name is generated automatically using `environment`, `rg` and the supplied resource name.
+- Azure Resource Group names must follow Azure naming restrictions.
+- The selected Resource Group name must be unique within the Azure subscription.
+- Changing an existing Resource Group name can cause Terraform to replace the resource.
 - Always review `terraform plan` before applying changes.
-- Use separate state files for each environment.
-- Keep production resource tags and access permissions aligned with your organization's standards.
+- Use separate Terraform state files or backend keys for Dev, UAT and Production.
 
 ## Author
 
-**GitHub:** [Sukhjiwan Singh](https://github.com/SukhjiwanSinghAulakh)
+**Sukhjiwan Singh**
 
-**Repository:** [Resource Group Terraform Module](https://github.com/SukhjiwanSinghAulakh/resource-group)
+[GitHub Profile](https://github.com/SukhjiwanSinghAulakh)  
+[Resource Group Module Repository](https://github.com/SukhjiwanSinghAulakh/resource-group)

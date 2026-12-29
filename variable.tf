@@ -1,3 +1,16 @@
+variable "environment" {
+  description = "Deployment environment"
+  type        = string
+
+  validation {
+    condition = contains(
+      ["dev", "uat","qa", "prod"],
+      lower(var.environment)
+    )
+    error_message = "Environment must be dev, uat, qa , or prod."
+  }
+}
+
 variable "resource_groups" {
   description = "Generic Azure Resource Group configuration"
 

@@ -6,9 +6,9 @@ resource "azurerm_resource_group" "rg" {
 
   tags = each.value.tags
 
-  lifecycle {
-    prevent_destroy = each.value.prevent_destroy
-  }
+  # lifecycle {
+  #   prevent_destroy = each.value.prevent_destroy
+  # }
 
   timeouts {
     create = each.value.timeouts.create

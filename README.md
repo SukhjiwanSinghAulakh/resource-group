@@ -44,7 +44,7 @@ resource_groups = {{
 
 ```hcl
 module "resource_group" {{
-  source          = "../../modules/resource-group"
+  source          = "../../modules/resource-group" (or)  source = "git::https://github.com/SukhjiwanSinghAulakh/resource-group.git"
   resource_groups = var.resource_groups
 }}
 ```
@@ -61,7 +61,7 @@ module "resource_group" {{
 ## Run
 
 ```bash
-terraform init
+terraform init (or) terraform init -upgrade
 terraform fmt -recursive
 terraform validate
 terraform plan

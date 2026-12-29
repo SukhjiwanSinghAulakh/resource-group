@@ -1,7 +1,3 @@
-# Resource Group Module
-
-\<p align="center">   \<a href="[https://github.com/SukhjiwanSinghAulakh/resource-group](https://github.com/SukhjiwanSinghAulakh/resource-group)">     \<img src="[https://img.shields.io/badge/GitHub-View%20Repository-181717?logo=github&logoColor=white](https://img.shields.io/badge/GitHub-View%20Repository-181717?logo=github\&logoColor=white)" alt="GitHub Repository">   \</a>   \<img src="[https://img.shields.io/badge/Terraform-%3E%3D1.5-7B42BC?logo=terraform&logoColor=white](https://img.shields.io/badge/Terraform-%3E%3D1.5-7B42BC?logo=terraform\&logoColor=white)" alt="Terraform">   \<img src="[https://img.shields.io/badge/Azure-AzureRM-0078D4?logo=microsoftazure&logoColor=white](https://img.shields.io/badge/Azure-AzureRM-0078D4?logo=microsoftazure\&logoColor=white)" alt="Azure"> \</p>
-
 A reusable Terraform module to create one or multiple Azure Resource Groups using an environment-based naming convention.
 
 ## Features
